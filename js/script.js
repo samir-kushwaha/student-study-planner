@@ -80,4 +80,75 @@ function showTasks() {
       showTasks();
     });
 
-    
+    const info = document.createElement("div");
+    if (task.completed) {
+      info.className = "completed";
+    }
+
+    const title = document.createElement("strong");
+    title.textContent = task.name;
+
+    const details = document.createElement("div");
+    details.className = "small text-muted";
+    details.textContent = task.subject + " | Due: " + task.date;
+
+    info.append(title, details);
+    left.append(checkbox, info);
+
+    const deleteButton = createDeleteButton(function () {
+      tasks.splice(index, 1);
+      saveData();
+      showTasks();
+    });
+
+    item.append(left, deleteButton);
+    taskList.appendChild(item);
+  });
+
+  taskCount.textContent = tasks.length + (tasks.length === 1 ? " Task" : " Tasks");
+  emptyMessage.style.display = tasks.length === 0 ? "block" : "none";
+}
+
+// ===== Naya subject add karna =====
+subjectForm.addEventListener("submit", function (event) {
+  event.preventDefault(); // page reload rokta hai
+
+  const subject = subjectInput.value.trim();
+  if (subject === "") return;
+
+  const alreadyExists = subjects.some(function (s) {
+    return s.toLowerCase() === subject.toLowerCase();
+  });
+  if (alreadyExists) {
+    alert("Ye subject pehle se added hai");
+    return;
+  }
+
+  subjects.push(subject);
+  saveData();
+  showSubjects();
+  subjectForm.reset();
+});
+
+// ===== Naya task add karna =====
+taskForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const name = taskInput.value.trim();
+  if (name === "") return;
+
+  tasks.push({
+    name: name,
+    subject: taskSubject.value,
+    date: taskDate.value,
+    completed: false
+  });
+
+  saveData();
+  showTasks();
+  taskForm.reset();
+});
+
+// ===== Page khulte hi data dikhana =====
+showSubjects();
+showTasks();
